@@ -1,3 +1,10 @@
--- Keymaps are automatically loaded on the VeryLazy event
--- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
+vim.g.mapleader = " "
+
+local map = function(key, command, options)
+  vim.keymap.set("n", key, command, options)
+end
+
+map("<A-left>", "<C-w>h", { desc = "Move to left window" })
+map("<A-down>", "<C-w>j", { desc = "Move to down window" })
+map("<A-up>", "<C-w>k", { desc = "Move to up window" })
+map("<A-right>", "<C-w>l", { desc = "Move to right window" })
