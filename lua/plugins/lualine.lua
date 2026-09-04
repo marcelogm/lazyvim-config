@@ -28,54 +28,6 @@ return {
       inactive = { a = { fg = c.dim,  bg = c.dark },                  b = { fg = c.dim, bg = c.dark }, c = { fg = c.dim, bg = c.dark } },
     }
 
-    local spotify_text = ""
-    local weather_text = ""
-
-    local function refresh()
-      pcall(function() require("lualine").refresh() end)
-    end
-
-    local function update_spotify()
-      vim.fn.jobstart({ "playerctl", "metadata", "--format", "{{artist}} - {{title}}" }, {
-        stdout_buffered = true,
-        on_stdout = function(_, data)
-          local line = data and data[1] or ""
-          if line ~= "" then
-            local truncated = #line > 40 and (line:sub(1, 40) .. "…") or line
-            spotify_text = "󰓇  " .. truncated
-          else
-            spotify_text = ""
-          end
-          refresh()
-        end,
-        on_exit = function(_, code)
-          if code ~= 0 then
-            spotify_text = ""
-            refresh()
-          end
-        end,
-      })
-    end
-
-    local function update_weather()
-      vim.fn.jobstart({ "curl", "-s", "--max-time", "5", "wttr.in/?format=%c+%t" }, {
-        stdout_buffered = true,
-        on_stdout = function(_, data)
-          local line = data and data[1] or ""
-          if line ~= "" then
-            weather_text = line:gsub("%s+$", "")
-            refresh()
-          end
-        end,
-      })
-    end
-
-    local spotify_timer = vim.uv.new_timer()
-    spotify_timer:start(0, 5000, vim.schedule_wrap(update_spotify))
-
-    local weather_timer = vim.uv.new_timer()
-    weather_timer:start(0, 600000, vim.schedule_wrap(update_weather))
-
     local mode_icons = {
       n = "󰋜  NORMAL",   i = "󰏫  INSERT",  v = "󰒉  VISUAL",
       V = "󰒉  V-LINE",   c = "󰘳  COMMAND", R = "󰛔  REPLACE",
@@ -168,16 +120,6 @@ return {
             },
           },
           { lsp_name, color = { fg = c.dim } },
-          {
-            function() return spotify_text end,
-            cond  = function() return spotify_text ~= "" end,
-            color = { fg = "#1db954", gui = "bold" },
-          },
-          {
-            function() return weather_text end,
-            cond  = function() return weather_text ~= "" end,
-            color = { fg = c.cyan },
-          },
           { "encoding",  color = { fg = c.dim } },
           { fileformat,  color = { fg = c.dim } },
           { "filetype",  icon_only = true, colored = false, color = { fg = c.dim } },
